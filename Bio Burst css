@@ -1,0 +1,100 @@
+:root {
+  --bg: #071026;
+  --panel: #0f1724;
+  --accent: #7ee7a6;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, Segoe UI, Roboto, Helvetica, Arial;
+  background: linear-gradient(180deg, var(--bg), #04101b);
+  color: #e6f0f2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.6px;
+}
+
+#hud {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 10px 14px;
+  border-radius: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+#arena {
+  width: 900px;
+  max-width: 96vw;
+  height: 420px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(3, 6, 12, 0.6);
+}
+
+.bubble {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4),
+              inset 0 -6px 12px rgba(255, 255, 255, 0.03);
+}
+
+.bio {
+  background: linear-gradient(135deg, #56d08e, #7ee7a6);
+  color: #02301a;
+}
+
+.virus {
+  background: linear-gradient(135deg, #ffb86b, #ff7a7a);
+  color: #2b0707;
+}
+
+@keyframes floatUp {
+  from {
+    transform: translateY(18px) scale(0.95);
+  }
+  to {
+    transform: translateY(-520px) scale(1);
+  }
+}
+
+.float {
+  animation: floatUp linear forwards;
+}
+
+button {
+  background: var(--accent);
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+small {
+  opacity: 0.75;
+}
