@@ -1,0 +1,103 @@
+const arena = document.getElementById('arena');
+const play = document.getElementById('play');
+const scoreEl = document.getElementById('score');
+const livesEl = document.getElementById('lives');
+
+let score = 0,
+  lives = 3,
+  running = false,
+  spawnInterval;
+
+function rand(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function spawnBubble() {
+  if (!running) return;
+
+  const b = document.createElement('div');
+  const type = Math.random() < 0.78 ? 'bio' : 'virus'; // viruses are rarer
+  b.className = `bubble ${type} float`;
+
+  const size = Math.round(rand(36, 72));
+  b.style.width = b.style.height = size + 'px';
+  b.style.left = `${rand(6, arena.clientWidth - size - 6)}px`;
+  b.style.bottom = `-80px`;
+  b.style.animationDuration = `${rand(3.8, 6.2)}s`;
+  b.textContent = type === 'bio' ? '🧬' : '🦠';
+  arena.appendChild(b);
+
+  const remove = (hit = false) => {
+    if (!b) return;
+    b.remove();
+    if (!hit && type === 'virus') {
+      lives--;
+      livesEl.textContent = lives;
+      if (lives <= 0) endGame();
+    }
+  };
+
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (type === 'bio') {
+      score += 10;
+      scoreEl.textContent = score;
+      popEffect(b);
+      remove(true);
+    } else {
+      score -= 8;
+      scoreEl.textContent = Math.max(0, score);
+      popEffect(b);
+      remove(true);
+    }
+  });
+
+  // auto remove after animation
+  setTimeout(
+    () => remove(false),
+    parseFloat(b.style.animationDuration) * 1000 + 100
+  );
+}
+
+function popEffect(el) {
+  el.style.transform = 'scale(1.25)';
+  el.style.transition = 'transform .12s, opacity .12s';
+  el.style.opacity = '0';
+}
+
+function startGame() {
+  if (running) return;
+  score = 0;
+  lives = 3;
+  scoreEl.textContent = score;
+  livesEl.textContent = lives;
+  running = true;
+  play.textContent = 'Running…';
+  spawnInterval = setInterval(spawnBubble, 650);
+
+  // initial burst
+  for (let i = 0; i < 5; i++) setTimeout(spawnBubble, i * 150);
+}
+
+function endGame() {
+  running = false;
+  clearInterval(spawnInterval);
+  play.textContent = 'Start';
+
+  setTimeout(() => {
+    while (arena.firstChild) arena.removeChild(arena.firstChild);
+    alert('Game over! Score: ' + score);
+  }, 120);
+}
+
+play.addEventListener('click', () =>
+  running ? endGame() : startGame()
+);
+
+// click empty space to lose a life (challenge)
+arena.addEventListener('click', () => {
+  if (!running) return;
+  lives--;
+  livesEl.textContent = lives;
+  if (lives <= 0) endGame();
+});
