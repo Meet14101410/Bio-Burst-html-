@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bio Burst</title>
+  <style>
+    :root{--bg:#071026;--panel:#0f1724;--accent:#7ee7a6}
+    body{margin:0;font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;background:linear-gradient(180deg,var(--bg),#04101b);color:#e6f0f2;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px}
+    header{display:flex;align-items:center;gap:12px}
+    h1{margin:0;font-size:20px;letter-spacing:.6px}
+    #hud{background:rgba(255,255,255,0.03);padding:10px 14px;border-radius:10px;display:flex;gap:12px;align-items:center}
+    #arena{width:900px;max-width:96vw;height:420px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:12px;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(3,6,12,0.6)}
+    .bubble{position:absolute;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;user-select:none;
+            box-shadow:0 6px 14px rgba(0,0,0,0.4), inset 0 -6px 12px rgba(255,255,255,0.03);}
+    .bio{background:linear-gradient(135deg,#56d08e,#7ee7a6);color:#02301a}
+    .virus{background:linear-gradient(135deg,#ffb86b,#ff7a7a);color:#2b0707}
+    @keyframes floatUp {from{transform:translateY(18px) scale(0.95)} to{transform:translateY(-520px) scale(1)}}
+    .float{animation: floatUp linear forwards}
+    button{background:var(--accent);border:none;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+    small{opacity:.75}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bio Burst</h1>
+    <div id="hud">
+      <div>Score: <strong id="score">0</strong></div>
+      <div>Lives: <strong id="lives">3</strong></div>
+      <button id="play">Start</button>
+      <small>Click bio bubbles, avoid viruses!</small>
+    </div>
+  </header>
+
+  <main id="arena" aria-label="Game area"></main>
+
+  <script>
+    const arena = document.getElementById('arena');
+    const play = document.getElementById('play');
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives');
+
+    let score=0, lives=3, running=false, spawnInterval;
+
+    function rand(min,max){return Math.random()*(max-min)+min;}
+
+    function spawnBubble(){
+      if(!running) return;
+      const b = document.createElement('div');
+      const type = Math.random() < 0.78 ? 'bio' : 'virus'; // viruses are rarer
+      b.className = `bubble ${type} float`;
+      const size = Math.round(rand(36,72));
+      b.style.width = b.style.height = size + 'px';
+      b.style.left = `${rand(6, arena.clientWidth - size - 6)}px`;
+      b.style.bottom = `-80px`;
+      b.style.animationDuration = `${rand(3.8,6.2)}s`;
+      b.textContent = type==='bio' ? '🧬' : '🦠';
+      arena.appendChild(b);
+
+      const remove = (hit=false)=>{
+        if(!b) return;
+        b.remove();
+        if(!hit && type==='virus'){ lives--; livesEl.textContent = lives; if(lives<=0) endGame(); }
+      };
+
+      b.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        if(type==='bio'){ score+=10; scoreEl.textContent = score; popEffect(b); remove(true); }
+        else { score-=8; scoreEl.textContent = Math.max(0,score); popEffect(b); remove(true); }
+      });
+
+      // auto remove after animation
+      setTimeout(()=> remove(false), parseFloat(b.style.animationDuration)*1000 + 100);
+    }
+
+    function popEffect(el){
+      el.style.transform = 'scale(1.25)';
+      el.style.transition = 'transform .12s, opacity .12s';
+      el.style.opacity = '0';
+    }
+
+    function startGame(){
+      if(running) return;
+      score=0; lives=3; scoreEl.textContent=score; livesEl.textContent=lives;
+      running=true; play.textContent='Running…';
+      spawnInterval = setInterval(spawnBubble, 650);
+      // initial burst
+      for(let i=0;i<5;i++) setTimeout(spawnBubble, i*150);
+    }
+
+    function endGame(){
+      running=false;
+      clearInterval(spawnInterval);
+      play.textContent='Start';
+      // clear arena
+      setTimeout(()=>{ while(arena.firstChild) arena.removeChild(arena.firstChild); alert('Game over! Score: '+score); }, 120);
+    }
+
+    play.addEventListener('click', ()=> running ? endGame() : startGame());
+    // click empty space to lose a life (challenge)
+    arena.addEventListener('click', ()=>{ if(!running) return; lives--; livesEl.textContent=lives; if(lives<=0) endGame(); });
+
+    // responsive: limit spawn speed on small screens
+    window.addEventListener('resize', ()=> {
+      // nothing complex here; spawn function uses arena size dynamically
+    });
+  </script>
+</body>
+</html>
